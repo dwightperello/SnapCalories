@@ -10,21 +10,51 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
-// Our own fallback palettes (colors come from Color.kt). Only the roles we care about are set;
-// Material fills in the rest (surface, background, error...) with sensible defaults.
+// Our brand palettes (raw colors live in Color.kt). We set the roles our screens actually use
+// (brand colours, background, the card surfaces, text on them); Material fills the rest.
+//   primary / primaryContainer     → green: the ring, the hero card, buttons
+//   secondary / secondaryContainer → orange accent
+//   surfaceContainerLow            → entry cards;  surfaceContainerHighest → other tonal surfaces
 private val LightColors = lightColorScheme(
-    primary = Green40,
-    secondary = Orange40
+    primary = GreenPrimaryLight,
+    primaryContainer = GreenContainerLight,
+    onPrimaryContainer = OnGreenContainerLight,
+    secondary = OrangeSecondaryLight,
+    secondaryContainer = OrangeContainerLight,
+    onSecondaryContainer = OnOrangeContainerLight,
+    background = BackgroundLight,
+    onBackground = OnBackgroundLight,
+    surface = BackgroundLight,
+    onSurface = OnBackgroundLight,
+    surfaceVariant = SurfaceVariantLight,
+    onSurfaceVariant = OnSurfaceVariantLight,
+    surfaceContainerLow = SurfaceLowLight,
+    surfaceContainerHighest = SurfaceHighestLight,
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Green80,
-    secondary = Orange80
+    primary = GreenPrimaryDark,
+    primaryContainer = GreenContainerDark,
+    onPrimaryContainer = OnGreenContainerDark,
+    secondary = OrangeSecondaryDark,
+    secondaryContainer = OrangeContainerDark,
+    onSecondaryContainer = OnOrangeContainerDark,
+    background = BackgroundDark,
+    onBackground = OnBackgroundDark,
+    surface = BackgroundDark,
+    onSurface = OnBackgroundDark,
+    surfaceVariant = SurfaceVariantDark,
+    onSurfaceVariant = OnSurfaceVariantDark,
+    surfaceContainerLow = SurfaceLowDark,
+    surfaceContainerHighest = SurfaceHighestDark,
 )
 
 /**
  * The app theme. Wrap the whole UI in it once (in MainActivity). Inside, read colors with
  * `MaterialTheme.colorScheme.primary` instead of hard-coding them, so light/dark mode just works.
+ *
+ * `dynamicColor` defaults to FALSE so every phone shows our green/orange brand. Set it to true to get
+ * "Material You" instead (Android 12+ takes the colours from the user's wallpaper and ignores our palette).
  *
  * `content: @Composable () -> Unit` as the LAST parameter lets callers use trailing-lambda syntax:
  * `SnapCaloriesTheme { MyScreen() }`.
@@ -32,7 +62,7 @@ private val DarkColors = darkColorScheme(
 @Composable
 fun SnapCaloriesTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = when {
@@ -41,7 +71,6 @@ fun SnapCaloriesTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        // Older phones: fall back to our own palettes.
         darkTheme -> DarkColors
         else -> LightColors
     }

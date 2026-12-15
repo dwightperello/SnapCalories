@@ -1,6 +1,8 @@
 package com.example.snapcalories.ui.today
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -9,6 +11,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,6 +28,7 @@ import com.example.snapcalories.domain.model.FoodEntry
 import com.example.snapcalories.ui.components.CalorieTotalCard
 import com.example.snapcalories.ui.components.FoodEntryRow
 import com.example.snapcalories.ui.components.SnapTopBar
+import com.example.snapcalories.ui.components.cardListPadding
 import com.example.snapcalories.ui.theme.SnapCaloriesTheme
 import com.example.snapcalories.ui.today.TodayContract.Effect
 import com.example.snapcalories.ui.today.TodayContract.Event
@@ -101,20 +105,34 @@ fun TodayContent(
             }
 
             state.entries.isEmpty() -> {
-                Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
-                    Text("No food logged yet")
+                // Friendly empty state: say what to do next, not just "nothing here".
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(innerPadding).padding(32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text("Nothing logged yet", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        "Tap the camera to snap your first meal",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
 
             else -> {
                 // LazyColumn = scrolling list that only builds the rows on screen (RecyclerView, no adapter).
                 // contentPadding (not Modifier.padding) → the list can still scroll under the bars nicely.
-                LazyColumn(contentPadding = innerPadding) {
-                    // item { } = one single row (the total card at the top).
+                // 88dp extra at the bottom so the camera button never covers the last entry.
+                LazyColumn(
+                    contentPadding = cardListPadding(innerPadding, bottomExtra = 88.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp), // gap between the cards
+                ) {
+                    // item { } = one single row (the hero card at the top).
                     item {
                         CalorieTotalCard(
                             totalCalories = state.totalCalories,
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier.padding(bottom = 8.dp),
                         )
                     }
                     // items(list) { } = one row per entry. `key` tells Compose which row is which, so
