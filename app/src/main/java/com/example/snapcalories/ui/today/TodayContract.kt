@@ -34,6 +34,10 @@ object TodayContract {
         data object CameraClicked : Event
         data object HistoryClicked : Event
         data class DeleteEntry(val id: Long) : Event
+
+        // TEMPORARY debug action: saves "Test food" / 250 kcal so we can see Room working
+        // before the camera exists. Remove in Task 6.
+        data object AddTestEntry : Event
     }
 
     /**
