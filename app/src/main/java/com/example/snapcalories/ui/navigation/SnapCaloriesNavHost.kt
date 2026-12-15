@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.snapcalories.ui.daydetail.DayDetailScreen
 import com.example.snapcalories.ui.history.HistoryScreen
 import com.example.snapcalories.ui.today.TodayScreen
 
@@ -45,9 +46,15 @@ fun SnapCaloriesNavHost() {
             HistoryScreen(
                 // Back arrow: remove History from the top of the stack → Today is visible again.
                 onBack = { navController.popBackStack() },
-                // Session 5b: navController.navigate(DayDetailRoute(epochDay)). Until the Day detail
-                // screen exists, tapping a day does nothing.
-                onNavigateToDay = { epochDay -> },
+                // The day travels inside the route object; DayDetailViewModel reads it back out.
+                onNavigateToDay = { epochDay -> navController.navigate(DayDetailRoute(epochDay)) },
+            )
+        }
+
+        composable<DayDetailRoute> {
+            // No argument passed here: DayDetailViewModel gets `epochDay` from the route by itself.
+            DayDetailScreen(
+                onBack = { navController.popBackStack() },
             )
         }
     }
