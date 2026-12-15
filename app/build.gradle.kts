@@ -8,6 +8,8 @@ plugins {
     alias(libs.plugins.hilt)
     // KSP = Kotlin Symbol Processing: runs annotation processors (Hilt now, Room later) at compile time.
     alias(libs.plugins.ksp)
+    // Serialization compiler plugin: makes `@Serializable` classes work (our type-safe navigation routes).
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -89,4 +91,9 @@ dependencies {
     // coroutines-test again: testImplementation only covers app/src/test, not androidTest.
     androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.kotlinx.coroutines.test)
+
+    // Navigation: NavHost / NavController to switch between screens.
+    implementation(libs.androidx.navigation.compose)
+    // Runtime half of `@Serializable`: lets a route class be turned into a navigation argument and back.
+    implementation(libs.kotlinx.serialization.json)
 }

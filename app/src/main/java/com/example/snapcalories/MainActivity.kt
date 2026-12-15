@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.example.snapcalories.ui.theme.SnapCaloriesTheme
-import com.example.snapcalories.ui.today.TodayScreen
+import com.example.snapcalories.ui.navigation.SnapCaloriesNavHost
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -27,9 +27,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             // Wrap everything in the theme so all Material components get our colors/typography.
             SnapCaloriesTheme {
-                // The start screen. It has its own Scaffold (toolbar, FAB), so none here.
-                // Task 5 replaces this with a NavHost; the lambda then becomes navController.navigate(History).
-                TodayScreen(onNavigateToHistory = { /* Task 5 */ })
+                // The NavHost shows the current screen (Today first) and handles moving between them.
+                // Each screen has its own Scaffold (toolbar etc.), so none here.
+                SnapCaloriesNavHost()
             }
         }
     }
