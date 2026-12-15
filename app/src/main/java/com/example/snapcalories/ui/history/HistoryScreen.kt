@@ -1,23 +1,34 @@
 package com.example.snapcalories.ui.history
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.snapcalories.domain.model.DAILY_CALORIE_GOAL
 import com.example.snapcalories.domain.model.DailyTotal
 import com.example.snapcalories.ui.components.SnapTopBar
+import com.example.snapcalories.ui.components.cardListPadding
 import com.example.snapcalories.ui.history.HistoryContract.Effect
 import com.example.snapcalories.ui.history.HistoryContract.Event
 import com.example.snapcalories.ui.history.HistoryContract.State
@@ -76,12 +87,19 @@ fun HistoryContent(
 
             state.days.isEmpty() -> {
                 Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
-                    Text("Nothing logged in the last 30 days")
+                    Text(
+                        "Nothing logged in the last 30 days",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
 
             else -> {
-                LazyColumn(contentPadding = innerPadding) {
+                LazyColumn(
+                    contentPadding = cardListPadding(innerPadding),
+                    verticalArrangement = Arrangement.spacedBy(8.dp), // gap between the cards
+                ) {
                     // `key` = the date, so Compose knows which row is which when the list changes.
                     items(state.days, key = { it.date.toEpochDay() }) { day ->
                         DayRow(
@@ -108,14 +126,39 @@ private fun DayRow(
     day: DailyTotal,
     onClick: () -> Unit,
 ) {
-    ListItem(
-        // clickable on the whole row, not just the text.
-        modifier = Modifier.clickable(onClick = onClick),
-        headlineContent = {
-            // "%,d" adds the thousands separator: 1850 → "1,850".
-            Text("${day.date.format(dayFormatter)} · ${"%,d".format(day.totalCalories)} kcal")
-        },
-    )
+    val isOver = day.totalCalories > DAILY_CALORIE_GOAL
+    // Card(onClick = …) makes the whole card tappable (with a ripple), not just the text.
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    text = day.date.format(dayFormatter),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                // "%,d" adds the thousands separator: 1850 → "1,850".
+                Text(
+                    text = "${"%,d".format(day.totalCalories)} kcal",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isOver) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                )
+            }
+            // How much of the daily goal this day used (a full bar = reached the goal; red = went over).
+            LinearProgressIndicator(
+                progress = { (day.totalCalories.toFloat() / DAILY_CALORIE_GOAL).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth(),
+                color = if (isOver) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.primaryContainer,
+                strokeCap = StrokeCap.Round,
+            )
+        }
+    }
 }
 
 // Previews: give HistoryContent a fake State — no ViewModel, no Hilt. One per case.

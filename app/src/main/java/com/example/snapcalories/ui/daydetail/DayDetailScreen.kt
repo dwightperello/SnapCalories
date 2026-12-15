@@ -1,5 +1,6 @@
 package com.example.snapcalories.ui.daydetail
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -19,6 +20,7 @@ import com.example.snapcalories.domain.model.FoodEntry
 import com.example.snapcalories.ui.components.CalorieTotalCard
 import com.example.snapcalories.ui.components.FoodEntryRow
 import com.example.snapcalories.ui.components.SnapTopBar
+import com.example.snapcalories.ui.components.cardListPadding
 import com.example.snapcalories.ui.daydetail.DayDetailContract.Event
 import com.example.snapcalories.ui.daydetail.DayDetailContract.State
 import com.example.snapcalories.ui.theme.SnapCaloriesTheme
@@ -77,12 +79,15 @@ fun DayDetailContent(
             }
 
             else -> {
-                LazyColumn(contentPadding = innerPadding) {
+                LazyColumn(
+                    contentPadding = cardListPadding(innerPadding),
+                    verticalArrangement = Arrangement.spacedBy(8.dp), // gap between the cards
+                ) {
                     item {
                         CalorieTotalCard(
                             totalCalories = state.totalCalories,
-                            label = "Total", // The card defaults to "Total today"; this isn't necessarily today.
-                            modifier = Modifier.padding(16.dp),
+                            label = "Total", // The card defaults to "Today"; this isn't necessarily today.
+                            modifier = Modifier.padding(bottom = 8.dp),
                         )
                     }
                     items(state.entries, key = { it.id }) { entry ->
