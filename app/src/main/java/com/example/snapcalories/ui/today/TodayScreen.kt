@@ -11,6 +11,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -76,6 +77,8 @@ fun TodayContent(
                 title = "Today",
                 // `actions` = icons on the right side of the toolbar.
                 actions = {
+                    // TEMPORARY debug button (remove in Task 6): adds a test entry to the database.
+                    TextButton(onClick = { onEvent(Event.AddTestEntry) }) { Text("+ Test") }
                     IconButton(onClick = { onEvent(Event.HistoryClicked) }) {
                         Icon(painterResource(R.drawable.ic_history), contentDescription = "History")
                     }
